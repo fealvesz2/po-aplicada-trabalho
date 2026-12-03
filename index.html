@@ -460,35 +460,42 @@ ul.refs li{margin:6px 0;font-size:.84rem;color:var(--mut)}
 <!-- ETAPA 4: ANÁLISE CRÍTICA, DESAFIOS, PREMISSAS E LIMITAÇÕES          -->
 <!-- =================================================================== -->
 <section id="t-e4" class="hidden">
+  <div class="card">
+    <div class="stage-head">
+      <div class="stage-title">Análise Crítica: Confiabilidade, Premissas e Limites</div>
+    </div>
+    <p class="mut" style="margin:0">Todo modelo simplifica a realidade. Aqui mostramos, em linguagem direta, <b>o quanto o simulador acerta na prática</b>, <b>quais regras ele assume</b> e <b>o que fica de fora dos dados</b>.</p>
+  </div>
+
   <div class="grid2">
     <div class="card">
-      <h2>Validação Estatística (5-fold CV)</h2>
+      <h2>O modelo realmente melhora a previsão?</h2>
       <div id="met"></div>
     </div>
     <div class="card">
-      <h2>Consistência e Premissas da Matriz</h2>
-      <ul class="clean" id="prem" style="margin-top:0"></ul>
+      <h2>O que o modelo assume para funcionar</h2>
+      <div id="prem"></div>
     </div>
   </div>
 
   <div class="card">
-    <h2>Desafios, Limitações e Impacto na Decisão</h2>
+    <h2>Limitações na prática e impacto para o goleiro</h2>
     <div class="grid2">
       <div class="box box-warn">
-        <h3>1. Lado do goleiro ausente nos gols</h3>
-        <p>A base registra mergulho vs. em pé, mas não o lado do pulo quando sai gol (π é premissa).</p>
+        <h3>1. Quando sai gol, não sabemos para onde o goleiro pulou</h3>
+        <p>A base informa se o goleiro mergulhou ou ficou em pé, mas não registra o lado do salto nos lances de gol. Por isso usamos um padrão médio como referência.</p>
       </div>
       <div class="box box-warn">
-        <h3>2. Poucas cobranças por jogador</h3>
-        <p>A maioria tem 1–2 chutes; suavizamos pelo pé dominante para evitar ruído.</p>
+        <h3>2. Maioria dos batedores tem poucos pênaltis na base</h3>
+        <p>Grande parte dos jogadores aparece com apenas 1 ou 2 cobranças. Para não decidir em cima de sorte ou azar, combinamos o histórico individual com o padrão do pé dominante.</p>
       </div>
       <div class="box box-warn">
-        <h3>3. Viés nos chutes altos</h3>
-        <p>Chutes altos são raros (90/628) e quase sem defesas, elevando o peso teórico deles.</p>
+        <h3>3. Chutes no ângulo alto são raros nos dados</h3>
+        <p>Apenas 90 dos 628 pênaltis foram no alto e quase nenhum foi defendido. Na matemática, isso faz o modelo valorizar um pouco mais essas zonas — embora sejam difíceis de acertar sem isolar a bola.</p>
       </div>
       <div class="box box-warn">
-        <h3>4. Leitura em campo fora da base</h3>
-        <p>Paradinha, cavadinha e pressão não estão nos dados; o modelo apoia, não substitui o goleiro.</p>
+        <h3>4. O jogo tem fatores que os números não enxergam</h3>
+        <p>Paradinha, cavadinha, postura do corpo e pressão do estádio não estão na planilha. O simulador prepara a estratégia antes do apito, mas a decisão final continua sendo do goleiro.</p>
       </div>
     </div>
     <div class="stage-footer">
@@ -867,16 +874,37 @@ $('#sBat').onchange=()=>{
 
 // ---------- ETAPA 4 · MÉTRICAS E PREMISSAS
 const m=D.metricas;
-$('#met').innerHTML=`<table><tr><th>Métrica</th><th>Modelo</th><th>Base (${pct(m.taxa_gol)})</th></tr>
-<tr><td>Log-loss (menor = melhor)</td><td><b>${m.logloss_modelo}</b></td><td>${m.logloss_ingenuo}</td></tr>
-<tr><td>Brier score (menor = melhor)</td><td><b>${m.brier_modelo}</b></td><td>${m.brier_ingenuo}</td></tr>
-<tr><td>AUC (0,5 = aleatório)</td><td><b>${m.auc}</b></td><td>0,5</td></tr></table>
-<p class="mut" style="margin:8px 0 0">${m.n} pênaltis (C = ${m.C}): supera a média sem decorar jogadores raros.</p>`;
-$('#prem').innerHTML=`
-<li><b>Paridade da PL:</b> SciPy × Simplex diferem em &lt; 0,01 p.p.; no cenário médio garante <b>${pct(D.eq_py.valor_evitar)}</b> de evitar gol (base: ${pct(D.metricas.taxa_evitar_gol)}).</li>
-<li><b>Goleiro base (π):</b> lado ${L3.map(l=>l.toLowerCase()+' '+pct(D.freq_lado[l])).join(', ')} · altura ${['Baixo','Meio','Alto'].map(a=>a.toLowerCase()+' '+pct(D.freq_altura[a])).join(', ')}.</li>
-<li><b>Alcance a(i,j):</b> 100% exata · 50% alt. vizinha · 15% alt. oposta · 20% col. vizinha · 0% outro lado.</li>
-<li><b>Suavização e visão:</b> erros suavizados por lado (peso 10); todas as zonas na visão do batedor.</li>`;
+$('#met').innerHTML=`<div class="box box-good" style="margin-bottom:10px">
+  <h3>Sim — supera o "chute na média" sem viciar em poucos lances</h3>
+  <p>Dividimos os <b>${m.n} pênaltis</b> em 5 rodadas de teste (prevendo cobranças nunca vistas). O modelo estimou melhor as chances reais do que apenas apostar na média geral de gol (${pct(m.taxa_gol)}).</p>
+</div>
+<ul class="clean" style="margin-top:0">
+  <li><b>Probabilidades mais fiéis:</b> reduz o erro das estimativas em relação à média simples da base.</li>
+  <li><b>Proteção contra ruído:</b> jogadores com poucos pênaltis não distorcem o resultado — a previsão se apoia no pé dominante.</li>
+  <li><b>Otimização auditada:</b> o cálculo feito no navegador bate com o otimizador científico de referência (diferença &lt; 0,01 p.p.).</li>
+</ul>
+<details style="margin-top:10px">
+  <summary>Ver indicadores técnicos da validação (5-fold CV)</summary>
+  <table style="margin-top:8px"><tr><th>Indicador</th><th>Modelo</th><th>Média base (${pct(m.taxa_gol)})</th></tr>
+  <tr><td>Log-loss (menor = melhor)</td><td><b>${m.logloss_modelo}</b></td><td>${m.logloss_ingenuo}</td></tr>
+  <tr><td>Brier score (menor = melhor)</td><td><b>${m.brier_modelo}</b></td><td>${m.brier_ingenuo}</td></tr>
+  <tr><td>AUC (0,5 = aleatório)</td><td><b>${m.auc}</b></td><td>0,5</td></tr></table>
+  <p class="mut" style="margin:6px 0 0">${m.n} pênaltis · regularização L2 (C = ${m.C}) · paridade SciPy × Simplex &lt; 0,01 p.p.</p>
+</details>`;
+$('#prem').innerHTML=`<ul class="clean" style="margin-top:0">
+  <li><b>Padrão médio do goleiro:</b> como referência, assumimos que goleiros pulam para os cantos na maior parte das vezes (45% esquerda, 45% direita e 10% centro) e priorizam chutes baixos e a meia altura.</li>
+  <li><b>Alcance do salto:</b> máxima chance ao acertar exatamente canto e altura, chance parcial em zonas vizinhas e quase nenhuma ao pular para o lado oposto.</li>
+  <li><b>Erros para fora ou na trave:</b> suavizados por lado do gol para evitar distorções em zonas com poucos chutes.</li>
+  <li><b>Piso mínimo garantido (PL):</b> no cenário médio, a estratégia mista assegura pelo menos <b>${pct(D.eq_py.valor_evitar)}</b> de chance de evitar o gol (média histórica da base: ${pct(D.metricas.taxa_evitar_gol)}).</li>
+</ul>
+<details style="margin-top:10px">
+  <summary>Ver parâmetros numéricos detalhados (π e alcance)</summary>
+  <ul class="clean" style="margin-top:6px">
+    <li><b>Goleiro base (π):</b> lado ${L3.map(l=>l.toLowerCase()+' '+pct(D.freq_lado[l])).join(', ')} · altura ${['Baixo','Meio','Alto'].map(a=>a.toLowerCase()+' '+pct(D.freq_altura[a])).join(', ')}.</li>
+    <li><b>Alcance a(i,j):</b> 100% exata · 50% altura vizinha · 15% altura oposta · 20% coluna vizinha · 0% outro lado.</li>
+    <li><b>Suavização e perspectiva:</b> erros suavizados por lado (peso 10); todas as zonas na visão do batedor.</li>
+  </ul>
+</details>`;
 
 // ---------- BASE COMPLETA (628)
 fill($('#fComp'),D.comps,'Todas');
