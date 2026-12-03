@@ -444,21 +444,6 @@ ul.clean{margin:6px 0 0;padding-left:18px}
 ul.clean li{margin:6px 0;font-size:.9rem}
 ul.refs li{margin:6px 0;font-size:.84rem;color:var(--mut)}
 .stage-footer{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-/* aba jogo de penaltis */
-.play-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
-@media (max-width:920px){.play-controls{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:540px){.play-controls{grid-template-columns:1fr}}
-.play-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.score-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-@media (max-width:600px){.score-grid{grid-template-columns:repeat(2,1fr)}}
-.score-box{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:center}
-.score-box .num{font-size:1.45rem;font-weight:800;line-height:1.15}
-.check-inline{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:.82rem;color:var(--mut);cursor:pointer;user-select:none}
-.check-inline input{width:auto;margin:0;accent-color:var(--acc)}
-.z.res-ok{box-shadow:inset 0 0 0 4px #198754;filter:brightness(1.08)}
-.z.res-miss{box-shadow:inset 0 0 0 4px var(--ufabc-gold)}
-.z.res-gol{box-shadow:inset 0 0 0 4px #c0392b}
-.z.anim{transform:scale(1.04);filter:brightness(1.12)}
 </style>
 </head>
 <body>
@@ -477,7 +462,6 @@ ul.refs li{margin:6px 0;font-size:.84rem;color:var(--mut)}
   <button data-t="e3">3. Simulador e Resultados</button>
   <button data-t="e4">4. Análise Crítica</button>
   <button data-t="e5">5. Aprendizados</button>
-  <button data-t="play">🎮 Jogo de Pênaltis</button>
   <button data-t="hist">Base (628)</button>
 </nav>
 <main>
@@ -881,69 +865,6 @@ ul.refs li{margin:6px 0;font-size:.84rem;color:var(--mut)}
 </section>
 
 <!-- =================================================================== -->
-<!-- JOGO DE PÊNALTIS: SIMULADOR ESTOCÁSTICO BASEADO NO HISTÓRICO        -->
-<!-- =================================================================== -->
-<section id="t-play" class="hidden">
-  <div class="card">
-    <div class="stage-head" style="margin-bottom:8px">
-      <div class="stage-title" style="margin-bottom:0">🎮 Jogo de Pênaltis (Simulação Estocástica)</div>
-      <span class="mut">Gol na visão do batedor · Sorteio pelas probabilidades da base</span>
-    </div>
-    <div class="play-controls">
-      <div><label>Batedor adversário</label><select id="gBat"></select></div>
-      <div>
-        <label>Pé dominante</label>
-        <select id="gPe">
-          <option value="">Qualquer pé</option>
-          <option value="Destro (pé direito)">Destro (pé direito)</option>
-          <option value="Canhoto (pé esquerdo)">Canhoto (pé esquerdo)</option>
-        </select>
-      </div>
-      <div><label>Seu goleiro</label><select id="gGol"></select></div>
-      <div>
-        <label>Algoritmo do batedor</label>
-        <select id="gMode">
-          <option value="suav">Base histórica suavizada (recomendado)</option>
-          <option value="puro">Histórico puro da base</option>
-        </select>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="split-goal">
-      <div>
-        <h2 style="margin-bottom:4px">Escolha onde defender e simule a cobrança</h2>
-        <p class="mut" style="margin:0 0 10px">Cada zona mostra a <b>chance calculada de evitar o gol</b>. Clique no gol para posicionar o goleiro (<code>🧤</code>) e dispare o chute aleatório do batedor.</p>
-        <div id="goalPlay"></div>
-        <label class="check-inline"><input type="checkbox" id="gHints" checked> Mostrar probabilidades no gol</label>
-        <div class="legend-bar">
-          <span>Menor chance</span>
-          <div class="legend-grad"></div>
-          <span>Maior chance</span>
-        </div>
-        <div class="play-actions">
-          <button class="chip on" id="btnKick">⚽ Cobrar Pênalti!</button>
-          <button class="chip" id="btnKickLP" title="Sorteia sua defesa pela estratégia mista ótima do Simplex (PL)">🤖 Defender pela PL</button>
-          <button class="chip" id="btnSim100" title="Simula 100 cobranças na zona selecionada">📊 Simular 100 chutes</button>
-          <button class="chip" id="btnResetPlay">Reiniciar placar</button>
-        </div>
-      </div>
-      <div>
-        <div id="gOutcome" class="box" style="margin-bottom:10px"></div>
-        <div id="gPrevInfo" class="box" style="margin-bottom:10px"></div>
-        <div id="gScore"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="card hidden" id="gLogWrap">
-    <h2>Histórico desta sessão (últimos 20 pênaltis)</h2>
-    <div class="scroll"><table id="gLog"></table></div>
-  </div>
-</section>
-
-<!-- =================================================================== -->
 <!-- APOIO Q&A: BASE DE DADOS COMPLETA (628 PÊNALTIS)                    -->
 <!-- =================================================================== -->
 <section id="t-hist" class="hidden">
@@ -981,7 +902,7 @@ const batMap=Object.fromEntries(D.batedores.map(b=>[b.nome,b]));
 // ---------- navegação principal e sub-abas
 function tab(t){
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
-  ['e1','e2','e3','e4','e5','play','hist'].forEach(k=>$('#t-'+k).classList.toggle('hidden',k!==t));
+  ['e1','e2','e3','e4','e5','hist'].forEach(k=>$('#t-'+k).classList.toggle('hidden',k!==t));
   window.scrollTo(0,0);
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
@@ -997,7 +918,7 @@ function drawGoal(el,cells,onClick,selKey){
   let h='<div class="gbox"><div></div><div class="gcols"><span>Esquerda</span><span>Centro</span><span>Direita</span></div>';
   h+='<div class="grows"><span>Alto</span><span>Meio</span><span>Baixo</span></div><div><div class="goal">';
   ROWS.forEach(a=>L3.forEach(l=>{const c=cells(l,a);const k=l+'|'+a;
-    h+=`<div class="z${c.off?' off':''}${selKey===k?' sel':''}${c.cls?' '+c.cls:''}" data-k="${k}" style="background:${c.bg||'transparent'}">${c.txt}${c.sub?`<small>${c.sub}</small>`:''}</div>`;}));
+    h+=`<div class="z${c.off?' off':''}${selKey===k?' sel':''}" data-k="${k}" style="background:${c.bg||'transparent'}">${c.txt}${c.sub?`<small>${c.sub}</small>`:''}</div>`;}));
   h+='</div><div class="ground"></div></div></div>';
   $(el).innerHTML=h;
   if(onClick) $(el).querySelectorAll('.z').forEach(d=>d.onclick=()=>onClick(...d.dataset.k.split('|')));
@@ -1013,8 +934,6 @@ function fill(sel,items,todos){
 }
 fill($('#sBat'),[...D.batedores].sort((a,b)=>b.n-a.n||a.nome.localeCompare(b.nome)),'Batedor médio');
 fill($('#sGol'),[...D.goleiros].sort((a,b)=>b.n-a.n||a.nome.localeCompare(b.nome)),'Goleiro médio');
-fill($('#gBat'),[...D.batedores].sort((a,b)=>b.n-a.n||a.nome.localeCompare(b.nome)),'Batedor médio');
-fill($('#gGol'),[...D.goleiros].sort((a,b)=>b.n-a.n||a.nome.localeCompare(b.nome)),'Goleiro médio');
 fill($('#sComp'),D.comps,'Todas as competições');
 fill($('#sTipo'),D.tipos,'Qualquer situação');
 
@@ -1040,8 +959,16 @@ const KICK_DESC=(l,a)=>`${a} · ${l}`;
 let M=[],DMAT=[],F_Z=[],S_Z=[],EQ=null,selGK=['Esquerda','Baixo'],kSel=null;
 
 function buildModel(s){
-  const sc=computeScenario(s);
-  M=sc.M;DMAT=sc.DMAT;F_Z=sc.F_Z;S_Z=sc.S_Z;
+  M=[];DMAT=[];F_Z=[];S_Z=[];
+  ZONAS.forEach((z,i)=>{
+    const p=probGol(s,z[0],z[1]);
+    const f=(1-p)*D.fracao_fora[z[0]+'|'+z[1]];
+    const cob=ZONAS.reduce((acc,g,j)=>acc+PI[j]*alc(z,g),0);
+    const si=Math.max(0,Math.min(1,(1-p/(1-f))/cob));
+    F_Z.push(f);S_Z.push(si);
+    M.push(ZONAS.map(g=>(1-f)*(1-si*alc(z,g))));
+  });
+  DMAT=ZONAS.map((_,j)=>ZONAS.map((__,i)=>1-M[i][j]));
 }
 
 function expectedKickerDist(s){
@@ -1053,20 +980,6 @@ function expectedKickerDist(s){
   const k=5, n=rows.length;
   const vec=ZONAS.map((_,i)=>(rawCounts[i]+k*basePe[i])/(n+k));
   return {vec,nHist:n,rawCounts};
-}
-
-function computeScenario(s){
-  const lM=[],lFZ=[],lSZ=[];
-  ZONAS.forEach(z=>{
-    const p=probGol(s,z[0],z[1]);
-    const f=(1-p)*D.fracao_fora[z[0]+'|'+z[1]];
-    const cob=ZONAS.reduce((acc,g,j)=>acc+PI[j]*alc(z,g),0);
-    const si=Math.max(0,Math.min(1,(1-p/(1-f))/cob));
-    lFZ.push(f);lSZ.push(si);
-    lM.push(ZONAS.map(g=>(1-f)*(1-si*alc(z,g))));
-  });
-  const lDMAT=ZONAS.map((_,j)=>ZONAS.map((__,i)=>1-lM[i][j]));
-  return {M:lM,DMAT:lDMAT,F_Z:lFZ,S_Z:lSZ,EQ:simplex(lM)};
 }
 
 function simplex(A){
@@ -1309,234 +1222,6 @@ $('#goHist').onclick=()=>tab('hist');
 $('#goSubJogo').onclick=()=>subtab('jogo');
 $('#goSubPrev').onclick=()=>subtab('prev');
 
-// ---------- ABA JOGO DE PÊNALTIS (SIMULAÇÃO ESTOCÁSTICA)
-const G=()=>({bat:$('#gBat').value,pe:$('#gPe').value,gol:$('#gGol').value,comp:'',tipo:'',mode:$('#gMode').value});
-const playState={selGK:['Esquerda','Baixo'],animating:false,lastRes:null,stats:{total:0,def:0,fora:0,gol:0,expSum:0},log:[]};
-
-function getGameKickerDist(gs){
-  const basePe=gs.pe && D.dist_pe[gs.pe] ? D.dist_pe[gs.pe] : D.dist_geral;
-  const rows=gs.bat
-    ? D.hist.filter(r=>r.Batedor===gs.bat)
-    : D.hist.filter(r=>!gs.pe||r.Pe===gs.pe);
-  const rawCounts=Array(9).fill(0);
-  rows.forEach(r=>{const idx=zi(r['Lado (visão do batedor)'],r.Altura);if(idx>=0)rawCounts[idx]++;});
-  const nHist=rows.length;
-  if(gs.mode==='puro'){
-    if(nHist>0) return {vec:rawCounts.map(c=>c/nHist),nHist,rawCounts,fallback:false};
-    return {vec:[...basePe],nHist,rawCounts,fallback:true};
-  }
-  const k=5;
-  const vec=gs.bat
-    ? rawCounts.map((c,i)=>(c+k*basePe[i])/(nHist+k))
-    : [...basePe];
-  return {vec,nHist,rawCounts,fallback:false};
-}
-
-function sampleCat(probs,rng=Math.random){
-  const tot=probs.reduce((a,b)=>a+b,0);
-  if(tot<=0)return 0;
-  const u=rng()*tot;
-  let acc=0,lastPos=0;
-  for(let i=0;i<probs.length;i++){
-    if(probs[i]>0)lastPos=i;
-    acc+=probs[i];
-    if(u<acc)return i;
-  }
-  return lastPos;
-}
-
-function simulateOnePenalty(jGK,sc,distVec,rng=Math.random){
-  const iKick=sampleCat(distVec,rng);
-  const pFora=sc.F_Z[iKick];
-  const pDef=(1-pFora)*sc.S_Z[iKick]*alc(ZONAS[iKick],ZONAS[jGK]);
-  const pGol=sc.M[iKick][jGK];
-  const u=rng();
-  let outcome,evitou=true;
-  if(u<pDef) outcome='Defesa';
-  else if(u<pDef+pFora) outcome='Fora / Trave';
-  else { outcome='Gol'; evitou=false; }
-  return {iKick,jGK,pKick:distVec[iKick],pFora,pDef,pGol,outcome,evitou};
-}
-
-function renderPlay(){
-  const gs=G();
-  const sc=computeScenario(gs);
-  const kd=getGameKickerDist(gs), b=kd.vec;
-  const evitar=[], defesa=[];
-  let foraEsp=0;
-  ZONAS.forEach((_,i)=>{foraEsp+=b[i]*sc.F_Z[i];});
-  ZONAS.forEach((g,j)=>{
-    evitar.push(ZONAS.reduce((acc,_,i)=>acc+b[i]*sc.DMAT[j][i],0));
-    defesa.push(ZONAS.reduce((acc,c,i)=>acc+b[i]*(1-sc.F_Z[i])*sc.S_Z[i]*alc(c,g),0));
-  });
-  const minEv=Math.min(...evitar), maxEv=Math.max(...evitar);
-  const jBest=evitar.indexOf(maxEv), jSel=zi(playState.selGK[0],playState.selGK[1]);
-  const showHints=$('#gHints').checked;
-  const lr=playState.lastRes;
-  const lastSingle=(lr && !lr.batch) ? lr : null;
-
-  drawGoal('#goalPlay',(l,a)=>{
-    const j=zi(l,a), ev=evitar[j];
-    const isGK=(j===jSel), isBall=(lastSingle && lastSingle.iKick===j);
-    const marks=(isGK?'🧤':'')+(isBall?'⚽':'');
-    let cls='';
-    if(isBall) cls=lastSingle.outcome==='Defesa'?'res-ok':lastSingle.outcome==='Fora / Trave'?'res-miss':'res-gol';
-    if(playState.animating && isGK) cls+=(cls?' ':'')+'anim';
-    if(showHints){
-      return {
-        txt:marks?`${marks} ${pct(ev)}`:pct(ev),
-        sub:isBall?lastSingle.outcome:(j===jBest?'melhor resposta':''),
-        bg:colorSave(ev,Math.max(0.05,minEv-0.03),Math.min(0.65,maxEv+0.03)),
-        cls
-      };
-    }
-    const bg=isBall
-      ? (lastSingle.outcome==='Gol'?'rgba(192,57,43,.85)':lastSingle.outcome==='Fora / Trave'?'rgba(217,119,6,.85)':'rgba(25,135,84,.85)')
-      : (isGK?'rgba(0,90,60,.82)':'rgba(15,23,42,.22)');
-    return {
-      txt:marks||(isGK?'🧤':'·'),
-      sub:isBall?lastSingle.outcome:(isGK?'Sua defesa':''),
-      bg,
-      cls
-    };
-  },(l,a)=>{
-    if(playState.animating)return;
-    playState.selGK=[l,a];
-    playState.lastRes=null;
-    renderPlay();
-  },playState.selGK.join('|'));
-
-  const outEl=$('#gOutcome');
-  if(playState.animating){
-    outEl.className='box box-warn';
-    outEl.innerHTML=`<h3 style="margin-bottom:4px">⏳ Cobrança em andamento...</h3><p class="mut">O batedor está finalizando de acordo com sua distribuição histórica (🧤 <b>${playState.selGK[1]} · ${playState.selGK[0]}</b>).</p>`;
-  } else if(!lr){
-    outEl.className='box box-acc';
-    outEl.innerHTML=`<h3 style="margin-bottom:4px">Pronto para cobrar</h3>
-      <p style="margin:0">Defesa escolhida: <b>🧤 ${playState.selGK[1]} · ${playState.selGK[0]}</b> · Chance esperada de evitar gol: <b>${pct(evitar[jSel])}</b> <span class="mut">(defesa ${pct(defesa[jSel])} + fora/trave ${pct(foraEsp)})</span>.</p>
-      <p class="mut" style="margin:6px 0 0">Clique em <b>⚽ Cobrar Pênalti!</b> para o batedor sortear uma direção na base histórica, ou use <b>🤖 Defender pela PL</b> para sortear pelo equilíbrio Minimax (${pct(sc.EQ.w)}).</p>`;
-  } else if(lr.batch){
-    const bt=lr.batch;
-    outEl.className='box box-acc';
-    outEl.innerHTML=`<h3 style="margin-bottom:4px">📊 Simulação de ${bt.n} cobranças concluída</h3>
-      <p style="margin:0">Defesa fixa em <b>🧤 ${ZONAS[lr.jGK][1]} · ${ZONAS[lr.jGK][0]}</b>: <b>${bt.def}</b> defesas + <b>${bt.fora}</b> fora/trave = <b>${pct(bt.evitRate)}</b> de gols evitados <span class="mut">(esperado teórico nesta zona: <b>${pct(evitar[lr.jGK])}</b>)</span>.</p>`;
-  } else {
-    const cls=lr.outcome==='Defesa'?'box box-good':lr.outcome==='Fora / Trave'?'box box-warn':'box box-bad';
-    const title=lr.outcome==='Defesa'?'🧤 DEFESA DO GOLEIRO!':lr.outcome==='Fora / Trave'?'🟡 CHUTE PARA FORA / NA TRAVE!':'⚽ GOL DO BATEDOR!';
-    outEl.className=cls;
-    outEl.innerHTML=`<h3 style="margin-bottom:4px">${title}</h3>
-      <p style="margin:0"><b>Sua defesa:</b> 🧤 ${ZONAS[lr.jGK][1]} · ${ZONAS[lr.jGK][0]}${lr.lpUsed?' <i>(sorteada pela PL Minimax)</i>':''}<br>
-      <b>Chute do batedor:</b> ⚽ ${ZONAS[lr.iKick][1]} · ${ZONAS[lr.iKick][0]} <span class="mut">(sorteado com p = <b>${pct(lr.pKick)}</b>)</span><br>
-      <span class="mut">Probabilidades do duelo: defesa ${pct(lr.pDef)} · fora/trave ${pct(lr.pFora)} · gol ${pct(lr.pGol)}</span></p>`;
-  }
-
-  const sideSum=L3.map(l=>ZONAS.reduce((acc,z,i)=>acc+(z[0]===l?b[i]:0),0));
-  const bestSideIdx=sideSum.indexOf(Math.max(...sideSum));
-  const peInfo=gs.pe||'Qualquer pé (média geral)';
-  const modeTxt=gs.mode==='puro'
-    ? (kd.fallback?'Histórico puro sem amostras → fallback para média do pé.':'Histórico puro da base (frequências empíricas exatas).')
-    : 'Base histórica suavizada (prior do pé k = 5).';
-  let pt=gs.bat
-    ? `<p style="margin:0"><b>${gs.bat}</b> (${peInfo}) · <b>${kd.nHist} cobrança(s)</b> na base. <span class="mut">${modeTxt}</span></p>`
-    : `<p style="margin:0"><b>${peInfo}</b> · <b>${kd.nHist} cobrança(s)</b> consideradas. <span class="mut">${modeTxt}</span></p>`;
-  pt+=`<div style="margin-top:8px">`+
-    L3.map((l,i)=>`<span class="pill">${l}: <b>${pct(sideSum[i])}</b></span>`).join('')+
-    `</div><p class="mut" style="margin:6px 0 0">Tendência do sorteio: <b>${L3[bestSideIdx]} (${pct(sideSum[bestSideIdx])})</b>.</p>`;
-  $('#gPrevInfo').innerHTML=pt;
-
-  const st=playState.stats, evTot=st.def+st.fora;
-  $('#gScore').innerHTML=`<div class="score-grid">
-    <div class="score-box"><div class="mut">Cobranças</div><div class="num">${st.total}</div></div>
-    <div class="score-box"><div class="mut">Defesas</div><div class="num" style="color:var(--good)">${st.def}</div></div>
-    <div class="score-box"><div class="mut">Fora / Trave</div><div class="num" style="color:var(--warn)">${st.fora}</div></div>
-    <div class="score-box"><div class="mut">Gols</div><div class="num" style="color:var(--bad)">${st.gol}</div></div>
-  </div>
-  <p class="mut" style="margin:8px 0 0">${st.total
-    ? `Taxa real de gols evitados: <b>${pct(evTot/st.total)}</b> · Esperado teórico médio das suas escolhas: <b>${pct(st.expSum/st.total)}</b> · Garantia PL Minimax: <b>${pct(sc.EQ.w)}</b>.`
-    : `Nenhuma cobrança simulada nesta sessão · Garantia PL Minimax deste confronto: <b>${pct(sc.EQ.w)}</b>.`}</p>`;
-
-  const logWrap=$('#gLogWrap');
-  logWrap.classList.toggle('hidden',playState.log.length===0);
-  if(playState.log.length){
-    $('#gLog').innerHTML='<tr><th>#</th><th>Batedor</th><th>Sua defesa (🧤)</th><th>Chute sorteado (⚽)</th><th>Prob. zona</th><th>Desfecho</th></tr>'+
-      playState.log.map(r=>`<tr><td>${r.n}</td><td>${r.bat}</td><td>${r.gk}</td><td>${r.kick}</td><td>${pct(r.pKick)}</td><td class="${r.outcome==='Gol'?'res-Gol':'res-x'}">${r.outcome}</td></tr>`).join('');
-  }
-}
-
-function recordKick(gs,res,lpUsed){
-  const sc=computeScenario(gs), kd=getGameKickerDist(gs);
-  const expJ=ZONAS.reduce((acc,_,i)=>acc+kd.vec[i]*sc.DMAT[res.jGK][i],0);
-  playState.stats.total++;
-  if(res.outcome==='Defesa') playState.stats.def++;
-  else if(res.outcome==='Fora / Trave') playState.stats.fora++;
-  else playState.stats.gol++;
-  playState.stats.expSum+=expJ;
-  playState.log.unshift({
-    n:playState.stats.total,
-    bat:(gs.bat||'Batedor médio')+(lpUsed?' (PL)':''),
-    gk:`${ZONAS[res.jGK][1]} · ${ZONAS[res.jGK][0]}`,
-    kick:`${ZONAS[res.iKick][1]} · ${ZONAS[res.iKick][0]}`,
-    pKick:res.pKick,
-    outcome:res.outcome
-  });
-  if(playState.log.length>20) playState.log.length=20;
-}
-
-function runSingleKick(useLP){
-  if(playState.animating)return;
-  const gs=G(), sc=computeScenario(gs), kd=getGameKickerDist(gs);
-  let jGK=zi(playState.selGK[0],playState.selGK[1]);
-  if(useLP){
-    jGK=sampleCat(sc.EQ.y);
-    playState.selGK=[...ZONAS[jGK]];
-  }
-  playState.animating=true;
-  renderPlay();
-  setTimeout(()=>{
-    const res=simulateOnePenalty(jGK,sc,kd.vec);
-    recordKick(gs,res,useLP);
-    playState.lastRes={...res,lpUsed:useLP,batch:null};
-    playState.animating=false;
-    renderPlay();
-  },220);
-}
-
-$('#btnKick').onclick=()=>runSingleKick(false);
-$('#btnKickLP').onclick=()=>runSingleKick(true);
-$('#btnSim100').onclick=()=>{
-  if(playState.animating)return;
-  const gs=G(), sc=computeScenario(gs), kd=getGameKickerDist(gs);
-  const jGK=zi(playState.selGK[0],playState.selGK[1]);
-  let def=0,fora=0,gol=0,last=null;
-  for(let k=0;k<100;k++){
-    const res=simulateOnePenalty(jGK,sc,kd.vec);
-    recordKick(gs,res,false);
-    if(res.outcome==='Defesa')def++;
-    else if(res.outcome==='Fora / Trave')fora++;
-    else gol++;
-    last=res;
-  }
-  playState.lastRes={...last,jGK,lpUsed:false,batch:{n:100,def,fora,gol,evitRate:(def+fora)/100}};
-  renderPlay();
-};
-$('#btnResetPlay').onclick=()=>{
-  if(playState.animating)return;
-  playState.lastRes=null;
-  playState.stats={total:0,def:0,fora:0,gol:0,expSum:0};
-  playState.log=[];
-  renderPlay();
-};
-$('#gBat').onchange=()=>{
-  const bat=$('#gBat').value;
-  if(bat && batMap[bat]) $('#gPe').value=batMap[bat].pe;
-  else $('#gPe').value='';
-  playState.lastRes=null;
-  renderPlay();
-};
-['#gPe','#gGol','#gMode'].forEach(x=>$(x).onchange=()=>{playState.lastRes=null;renderPlay();});
-$('#gHints').onchange=renderPlay;
-
-renderPlay();
 render1();
 </script>
 </body>
