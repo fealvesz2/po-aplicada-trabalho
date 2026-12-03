@@ -11,6 +11,7 @@ Projeto de **Pesquisa Operacional Aplicada** utilizando **Teoria dos Jogos** (jo
 | Caminho | Descrição |
 |---|---|
 | `index.html` | Simulador web standalone (funciona online e offline, sem servidor ou banco externo). |
+| `assets/logo_ufabc.svg` | Logotipo vetorial oficial da UFABC embutido offline no `index.html`. |
 | `scripts/coletar_dados_statsbomb.py` | Coleta e trata as 628 cobranças de pênaltis da StatsBomb Open Data (2022–2026). |
 | `scripts/gerar_simulador_goleiro.py` | Treina o modelo logístico, valida a PL no SciPy (`linprog`) e gera o `index.html`. |
 | `data/penaltis_statsbomb_2022_2026.csv` | Base tabular principal (628 cobranças, 46 colunas). |

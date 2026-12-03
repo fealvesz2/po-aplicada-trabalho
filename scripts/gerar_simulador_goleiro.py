@@ -9,6 +9,7 @@ web standalone `index.html`.
 
 from __future__ import annotations
 
+import base64
 import json
 from pathlib import Path
 from typing import Any
@@ -327,22 +328,27 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <title>Simulador de Pênaltis para Goleiros — Pesquisa Operacional</title>
 <style>
 :root{
-  --bg:#f4f6f9;--card:#ffffff;--ink:#141e2a;--mut:#586574;--line:#dce2ea;
-  --acc:#1a56bd;--acc-soft:#e8f0fe;--good:#198754;--good-soft:#eaf7f0;
+  --bg:#f4f7f5;--card:#ffffff;--ink:#13201b;--mut:#53635c;--line:#dce4df;
+  --acc:#005a3c;--acc-soft:#e6f2ec;--good:#198754;--good-soft:#eaf7f0;
   --bad:#c0392b;--bad-soft:#fdecea;--warn:#b7791f;--warn-soft:#fef6e7;
-  --net:#eef2f6;--code-bg:#0f1722
+  --net:#edf2ef;--code-bg:#0f1722;--ufabc-gold:#ffd300
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#0d131a;--card:#161f29;--ink:#e9eef4;--mut:#9aa7b6;--line:#293442;
-    --acc:#6ea8fe;--acc-soft:#1b2c45;--good:#4cc282;--good-soft:#152c22;
+    --bg:#0c1411;--card:#131f1a;--ink:#e8f0ec;--mut:#95a89f;--line:#25362f;
+    --acc:#3db87f;--acc-soft:#142d22;--good:#4cc282;--good-soft:#152c22;
     --bad:#ff7a6b;--bad-soft:#351b1b;--warn:#f6ad55;--warn-soft:#342714;
-    --net:#1c2530;--code-bg:#090e15
+    --net:#192621;--code-bg:#090e15;--ufabc-gold:#f4ca38
   }
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;background:var(--bg);color:var(--ink);line-height:1.5}
-header{padding:18px 18px 8px;max-width:1080px;margin:auto}
+body::before{content:'';display:block;height:4px;background:linear-gradient(90deg,#005a3c 0%,#005a3c 82%,var(--ufabc-gold) 82%,var(--ufabc-gold) 100%)}
+header{padding:16px 18px 8px;max-width:1080px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.hdr-txt{flex:1;min-width:240px}
+.ufabc-brand{display:flex;align-items:center;gap:10px;padding:4px 8px;border-radius:10px}
+@media (prefers-color-scheme:dark){.ufabc-brand{background:rgba(255,255,255,.92)}}
+.ufabc-logo{height:52px;width:auto;display:block}
 h1{font-size:1.45rem;margin:0 0 3px;letter-spacing:-.01em}
 .sub{color:var(--mut);font-size:.9rem;margin:0}
 nav{display:flex;gap:7px;max-width:1080px;margin:8px auto 0;padding:0 18px;overflow-x:auto}
@@ -410,7 +416,7 @@ select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9p
 .z{border:1px dashed rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:.98rem;color:#fff;cursor:pointer;text-align:center;padding:2px;transition:transform .08s}
 .z:hover{filter:brightness(1.06)}
 .z small{font-weight:500;font-size:.64rem;opacity:.95;line-height:1.15}
-.z.sel{outline:3px solid var(--acc);outline-offset:-3px}
+.z.sel{outline:3px solid #1a56bd;outline-offset:-3px}
 .z.off{background:transparent!important;color:var(--mut);font-weight:500}
 .ground{height:6px;background:var(--good);opacity:.55;border-radius:3px}
 .legend-bar{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.76rem;color:var(--mut);max-width:460px}
@@ -442,8 +448,13 @@ ul.refs li{margin:6px 0;font-size:.84rem;color:var(--mut)}
 </head>
 <body>
 <header>
-  <h1>🧤 Simulador de Pênaltis para Goleiros</h1>
-  <p class="sub">Pesquisa Operacional Aplicada · Previsibilidade e Teoria dos Jogos · StatsBomb Open Data (628 pênaltis)</p>
+  <div class="hdr-txt">
+    <h1>🧤 Simulador de Pênaltis para Goleiros</h1>
+    <p class="sub">Pesquisa Operacional Aplicada · Engenharia de Gestão · UFABC · StatsBomb Open Data (628 pênaltis)</p>
+  </div>
+  <div class="ufabc-brand" title="Universidade Federal do ABC">
+    <img class="ufabc-logo" src="data:image/svg+xml;base64,__UFABC_LOGO_B64__" alt="Logo oficial UFABC">
+  </div>
 </header>
 <nav>
   <button data-t="e1" class="on">1. Cenário e Problema</button>
@@ -1221,11 +1232,16 @@ render1();
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     csv_path = repo_root / "data" / "penaltis_statsbomb_2022_2026.csv"
+    logo_path = repo_root / "assets" / "logo_ufabc.svg"
     out_html = repo_root / "index.html"
 
+    logo_b64 = base64.b64encode(logo_path.read_bytes()).decode("ascii")
     payload = build_data_payload(csv_path)
     data_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
-    html = HTML_TEMPLATE.replace("__DATA_JSON__", data_json)
+    html = (
+        HTML_TEMPLATE.replace("__DATA_JSON__", data_json)
+        .replace("__UFABC_LOGO_B64__", logo_b64)
+    )
 
     out_html.write_text(html, encoding="utf-8")
     print(f"Simulador gerado com sucesso em: {out_html} ({out_html.stat().st_size} bytes)")
