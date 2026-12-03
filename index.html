@@ -165,13 +165,13 @@ ul.refs li{margin:6px 0;font-size:.84rem;color:var(--mut)}
     <div class="kpi">
       <div class="klbl">Tempo de Voo da Bola</div>
       <div class="kval">~0,5 s</div>
-      <div class="ksub">menor que o tempo de reação humana</div>
+      <div class="ksub">menos que o tempo de reagir + mergulhar</div>
       <div class="krel"><b>No projeto:</b> justifica Teoria dos Jogos (decisão simultânea).</div>
     </div>
     <div class="kpi">
       <div class="klbl">Viés de Ação na Prática</div>
       <div class="kval">85,3%</div>
-      <div class="ksub">mergulham nos cantos · só 14,7% ficam em pé</div>
+      <div class="ksub">dos chutes no alvo: goleiro mergulha · só 14,7% fica em pé</div>
       <div class="krel"><b>No projeto:</b> evidencia o viés humano que a PL ajuda a corrigir.</div>
     </div>
     <div class="kpi">
@@ -188,7 +188,7 @@ ul.refs li{margin:6px 0;font-size:.84rem;color:var(--mut)}
       <ul class="clean">
         <li><b>Escolha às cegas:</b> quando o batedor parte para a bola, o goleiro já precisou se comprometer com um canto ou com o centro antes de ver a direção do chute.</li>
         <li><b>O perigo do vício:</b> pular sempre no canto favorito do adversário funciona só contra batedores distraídos — se ele perceber o padrão, inverte a cobrança.</li>
-        <li><b>Viés psicológico (Bar-Eli et al., 2007):</b> na prática, goleiros mergulham em <b>85,3%</b> dos chutes no alvo e ficam pouco no centro porque tomar gol parado "parece pior" para a torcida.</li>
+        <li><b>Viés psicológico (Bar-Eli et al., 2007):</b> na prática, goleiros mergulham em <b>85,3%</b> dos chutes no alvo e só ficam em pé em 14,7% porque tomar gol parado "parece pior" para a torcida.</li>
       </ul>
     </div>
     <div class="card">
@@ -264,7 +264,7 @@ ul.refs li{margin:6px 0;font-size:.84rem;color:var(--mut)}
         <tr><td><span class="vbadge">a(i, j)</span></td><td><b>Alcance</b> do goleiro entre onde cobriu (<code>j</code>) e a bola (<code>i</code>).</td><td>100% exata · 50% alt. vizinha · 20% col. vizinha</td></tr>
         <tr><td><span class="vbadge">sᵢ</span></td><td>Eficiência de <b>defesa direta</b> na zona <code>i</code>.</td><td>Calibrada pela regressão logística L2 (<code>pᵢ</code>)</td></tr>
         <tr><td><span class="vbadge">bᵢ</span></td><td><b>Previsibilidade:</b> frequência esperada do chute em <code>i</code>.</td><td>Histórico suavizado pelo pé (destro: 56,2% Esq.)</td></tr>
-        <tr><td><span class="vbadge">yⱼ</span> / <span class="vbadge">w</span></td><td>Peso ótimo do goleiro em <code>j</code> (<code>yⱼ</code>) e <b>piso garantido</b> (<code>w</code>).</td><td>Mínimo garantido no cenário médio: <code>w = 22,9%</code></td></tr>
+        <tr><td><span class="vbadge">yⱼ</span> / <span class="vbadge">w</span></td><td>Peso ótimo do goleiro em <code>j</code> (<code>yⱼ</code>) e <b>piso garantido</b> (<code>w</code>).</td><td>Modelo 9×9 com a base completa (628): <code>w = 22,9%</code> (≠ 26,9% do exemplo 2×2)</td></tr>
       </table>
     </div>
   </div>
@@ -279,8 +279,8 @@ ul.refs li{margin:6px 0;font-size:.84rem;color:var(--mut)}
       </table>
       <div style="display:grid;gap:8px">
         <div class="box box-good">
-          <h3>Batedor varia (Minimax)</h3>
-          <p><code>51,2% E / 48,8% D</code> garante <b>w = 26,9%</b> (vs. 5%–8% fixo).</p>
+          <h3>Batedor imprevisível → goleiro mistura (Minimax)</h3>
+          <p>Goleiro cobre <code>51,2% E / 48,8% D</code> e garante <b>w = 26,9%</b> neste exemplo 2×2, faça o batedor o que fizer (vs. 5%–8% no pior caso de pular fixo).</p>
         </div>
         <div class="box box-warn">
           <h3>Batedor previsível (70% na E)</h3>
@@ -294,7 +294,7 @@ ul.refs li{margin:6px 0;font-size:.84rem;color:var(--mut)}
         Indiferença: <code>0,45q + 0,08(1−q) = 0,05q + 0,50(1−q)</code> → <code>0,82q = 0,42</code> → <b>q = 51,2% (E)</b>, <b>w = 26,9%</b>
       </div>
       <ul class="clean">
-        <li><b>Calculadora:</b> multiplique uma linha da matriz 9×9 (Aba 3) por <code>bᵢ</code> → bate com a Aba A.</li>
+        <li><b>Calculadora:</b> multiplique uma linha da matriz 9×9 (seção 3 · Simulador) por <code>bᵢ</code> → bate com a estratégia A.</li>
         <li><b>Indiferença:</b> multiplique <code>y*</code> por qualquer coluna da matriz → todas dão <code>≥ w</code>.</li>
         <li><b>Excel Solver:</b> maximize <code>w</code> variando <code>y₁:y₉</code> e <code>w</code>, com <code>SOMA(y)=1</code>, <code>y≥0</code>, <code>SOMARPRODUTO(y;col_i)≥w</code> (LP Simplex).</li>
       </ul>
@@ -389,7 +389,7 @@ ul.refs li{margin:6px 0;font-size:.84rem;color:var(--mut)}
       <div class="split-goal">
         <div>
           <h2>E se o batedor chutar em…?</h2>
-          <p class="mut" style="margin-top:-2px">Toque em uma zona para ver a chance do goleiro evitar o gol sabendo que você escolheu 🧤 na Aba A.</p>
+          <p class="mut" style="margin-top:-2px">Toque em uma zona para ver a chance do goleiro evitar o gol sabendo que você escolheu 🧤 na estratégia A.</p>
           <div id="goalK"></div>
           <div class="legend-bar">
             <span>Pior para goleiro</span>
@@ -745,7 +745,7 @@ function render2(evitar,jBest,kd){
     <div class="box box-warn"><div class="mut">2. Explorar padrão (${ZONAS[jBest][1]} · ${ZONAS[jBest][0]})</div><div class="big" style="color:var(--warn)">${pct(evitar[jBest])}</div><div class="mut">esperado contra histórico (pior caso: ${pct(worstBest)})</div></div>
     <div class="box box-good"><div class="mut">3. Equilíbrio Minimax (PL)</div><div class="big" style="color:var(--good)">${pct(EQ.w)}</div><div class="mut"><b>garantido</b>, chute o batedor onde chutar</div></div>
   </div>
-  <p style="margin:10px 0 0">${ySel>0.0005?`A zona escolhida entra no equilíbrio ótimo em <b>${pct(ySel)}</b> das vezes.`:`O equilíbrio <b>nunca</b> escolhe sua zona fixa atual porque ela deixa cantos vulneráveis.`} <span class="mut">Nota: a PL recomenda ficar no Centro em <b>${pct(centroTot)}</b> das cobranças, enquanto goleiros reais mergulham em 85,3% (viés de ação).</span></p>`;
+  <p style="margin:10px 0 0">${ySel>0.0005?`A zona escolhida entra no equilíbrio ótimo em <b>${pct(ySel)}</b> das vezes.`:`O equilíbrio <b>nunca</b> escolhe sua zona fixa atual porque ela deixa cantos vulneráveis.`} <span class="mut">Nota: a PL recomenda ficar no Centro em <b>${pct(centroTot)}</b> das cobranças, enquanto goleiros reais mergulham em 85,3% dos chutes no alvo (viés de ação).</span></p>`;
 
   drawGoal('#goalG',(l,a)=>{
     const j=zi(l,a), y=EQ.y[j];
@@ -772,7 +772,7 @@ function render2(evitar,jBest,kd){
    <p>de chance de <b>evitar o gol</b> (chance de gol do batedor: <b>${pct(1-rowGK[kSel])}</b>).</p>
    <p>• <b>Melhor caso:</b> ${KICK_DESC(...ZONAS[ib])} → <b>${pct(rowGK[ib])}</b><br>
    • <b>Pior caso:</b> ${KICK_DESC(...ZONAS[iw])} → <b>${pct(rowGK[iw])}</b><br>
-   • <b>Média com padrão do batedor:</b> <b>${pct(evitar[jSel])}</b> (igual à Aba A).</p>`;
+   • <b>Média com padrão do batedor:</b> <b>${pct(evitar[jSel])}</b> (igual à estratégia A).</p>`;
 
   const bVec=kd.vec;
   let mh='<table class="mtx"><thead><tr><th>Goleiro ↓ \\ Batedor →</th>';
