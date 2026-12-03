@@ -23,7 +23,7 @@ Este documento existe para que **qualquer integrante do grupo ou outra IA** (em 
 |---|---|
 | `scripts/gerar_simulador_goleiro.py` | Lê o CSV, treina a regressão logística (5-fold CV), valida a PL no SciPy (`linprog`) e gera o `index.html` standalone. |
 | `scripts/coletar_dados_statsbomb.py` | Script reprodutível que baixa os eventos da StatsBomb Open Data e gera os arquivos em `data/`. |
-| `index.html` | Aplicação web standalone (~380 KB). Roda 100% no navegador (online ou offline), sem servidor ou banco externo. |
+| `index.html` | Aplicação web standalone (~396 KB). Roda 100% no navegador (online ou offline), sem servidor ou banco externo. |
 | `assets/logo_ufabc.svg` | Logotipo vetorial oficial da UFABC (embutido em base64 no `index.html` durante a geração). |
 | `data/penaltis_statsbomb_2022_2026.csv` | Base tabular principal (628 cobranças × 46 colunas). |
 | `data/penaltis_statsbomb_2022_2026.xlsx` | Planilha Excel com abas `penaltis` e `resumo_competicoes`. |
@@ -44,12 +44,13 @@ Ao pedir alterações para uma IA, preserve estas decisões já alinhadas pelo g
 3. **Interface limpa e identidade visual UFABC (sem marcas de roteiro/tempo):**
    - **Identidade visual final aprovada:** paleta minimalista oficial da **UFABC** no template geral (Verde `#005A3C` + detalhe de topo em Amarelo `#FFD300` + fundo neutro `#F4F7F5`) e logotipo oficial embutido no cabeçalho (`Engenharia de Gestão · UFABC`). As cores do gol (gradiente vermelho → verde e seleção azul) devem permanecer intactas.
    - **Não** exibir selos ou textos de tempo (ex.: `10 min`, `~1,5 min`, `Etapa X de 5`) nem "dicas de fala" na interface.
-4. **Estrutura das 6 abas (equilíbrio para apresentação de ~10 min):**
+4. **Estrutura das 7 abas (equilíbrio para apresentação de ~10 min):**
    - `1. Cenário e Problema`: abertura contextualizada + **4 KPIs** (`Base Real`, `Tempo de Voo da Bola`, `Viés de Ação`, `Tendência do Pé Dominante`), cada um com a linha explícita **`No projeto:`** explicando como entra no trabalho + 2 cards elaborados (`A Problemática do Goleiro` e `Objetivo e Valor da Solução`) + 3 pilares (`Por que Teoria dos Jogos + Programação Linear?`).
    - `2. O Modelo`: fluxo em 3 passos, **3 equações consolidadas + 1 tabela única de legenda das variáveis** (`i/j`, `fᵢ`, `a(i,j)`, `sᵢ`, `bᵢ`, `yⱼ`, `w`), exemplo `2 × 2` resolvido à mão e `<details>` com a álgebra + 3 testes manuais (Calculadora, Indiferença e Excel Solver).
    - `3. Simulador e Resultados`: barra única de **5 filtros** no topo (`Batedor`, `Pé dominante`, `Seu goleiro`, `Competição`, `Situação`) alimentando automaticamente 3 sub-abas (`A. Previsibilidade`, `B. Teoria dos Jogos (PL)` com matriz `9 × 9` expansível, `C. Raio-X Histórico`).
    - `4. Análise Crítica`: validação 5-fold CV, consistência/premissas da matriz e 4 cards curtos de limitações.
    - `5. Aprendizados`: 4 cards para Engenharia de Gestão + referências bibliográficas em `<details>`.
+   - `🎮 Jogo de Pênaltis`: simulação estocástica de cobranças onde o usuário escolhe batedor, pé dominante, goleiro e modo do algoritmo aleatório do batedor (`suav` suavizado com `k = 5` ou `puro` com frequências empíricas exatas), posiciona o goleiro (`🧤`) no gol (com ou sem exibição das probabilidades calculadas), simula 1 cobrança (`⚽ Cobrar Pênalti!`), sorteia pela estratégia mista ótima (`🤖 Defender pela PL`) ou executa 100 chutes (`📊 Simular 100 chutes`), acompanhando placar acumulado e log dos últimos 20 chutes.
    - `Base (628)`: tabela filtrável por competição, resultado e pé dominante.
 
 ---

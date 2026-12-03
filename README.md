@@ -2,7 +2,7 @@
 
 🔗 **Acesse o simulador publicado:** https://fealvesz2.github.io/po-aplicada-trabalho/
 
-Projeto de **Pesquisa Operacional Aplicada** utilizando **Teoria dos Jogos** (jogo de soma zero `9 × 9`), **Programação Linear (Simplex)** e **Regressão Logística Regularizada (5-fold CV)** com foco em **apoio à decisão e previsibilidade para goleiros** na defesa de cobranças de pênaltis.
+Projeto de **Pesquisa Operacional Aplicada** utilizando **Teoria dos Jogos** (jogo de soma zero `9 × 9`), **Programação Linear (Simplex)** e **Regressão Logística Regularizada (5-fold CV)** com foco em **apoio à decisão e previsibilidade para goleiros** na defesa de cobranças de pênaltis — incluindo a aba interativa **`🎮 Jogo de Pênaltis`**, onde o jogador escolhe um batedor e um canto do gol para defender contra um algoritmo aleatório calibrado pela base histórica real.
 
 ---
 
@@ -10,7 +10,7 @@ Projeto de **Pesquisa Operacional Aplicada** utilizando **Teoria dos Jogos** (jo
 
 | Caminho | Descrição |
 |---|---|
-| `index.html` | Simulador web standalone (funciona online e offline, sem servidor ou banco externo). |
+| `index.html` | Simulador web standalone com 7 abas (inclui o **`🎮 Jogo de Pênaltis`** estocástico; funciona online e offline, sem servidor ou banco externo). |
 | `assets/logo_ufabc.svg` | Logotipo vetorial oficial da UFABC embutido offline no `index.html`. |
 | `scripts/coletar_dados_statsbomb.py` | Coleta e trata as 628 cobranças de pênaltis da StatsBomb Open Data (2022–2026). |
 | `scripts/gerar_simulador_goleiro.py` | Treina o modelo logístico, valida a PL no SciPy (`linprog`) e gera o `index.html`. |
